@@ -30,15 +30,54 @@ body {
 }
 
 .chat-header {
-  padding: 14px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: calc(12px + env(safe-area-inset-top)) 16px 12px;
   background-color: #0f172a;
   border-bottom: 1px solid #334155;
 }
 
+.chat-title-group {
+  min-width: 0;
+}
+
 .chat-header h1 {
   margin: 0;
-  font-size: clamp(1.1rem, 2.5vw, 1.4rem);
+  font-size: clamp(1.05rem, 2.5vw, 1.35rem);
   font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.chat-subtitle {
+  display: block;
+  margin-top: 2px;
+  font-size: 0.75rem;
+  color: #94a3b8;
+}
+
+.clear-button {
+  flex-shrink: 0;
+  padding: 6px 12px;
+  border-radius: 8px;
+  border: 1px solid #475569;
+  background-color: transparent;
+  color: #e2e8f0;
+  font-size: 0.82rem;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.clear-button:hover:not(:disabled) {
+  background-color: #334155;
+}
+
+.clear-button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
 }
 
 .chat-messages {
@@ -52,6 +91,7 @@ body {
 
 .chat-empty {
   margin: auto;
+  max-width: 320px;
   text-align: center;
   color: #94a3b8;
   font-size: 0.95rem;
@@ -71,10 +111,9 @@ body {
 }
 
 .message-bubble {
-  max-width: min(85%, 560px);
+  max-width: min(88%, 560px);
   padding: 10px 14px;
   border-radius: 14px;
-  word-wrap: break-word;
   overflow-wrap: anywhere;
 }
 
@@ -113,7 +152,7 @@ body {
 .chat-input-bar {
   display: flex;
   gap: 8px;
-  padding: 12px;
+  padding: 12px 12px calc(12px + env(safe-area-inset-bottom));
   background-color: #0f172a;
   border-top: 1px solid #334155;
 }
@@ -121,7 +160,8 @@ body {
 .chat-input {
   flex: 1;
   min-width: 0;
-  padding: 11px 14px;
+  min-height: 44px;
+  padding: 10px 14px;
   border-radius: 10px;
   border: 1px solid #475569;
   background-color: #1e293b;
@@ -136,7 +176,8 @@ body {
 
 .chat-button {
   flex-shrink: 0;
-  padding: 11px 18px;
+  min-height: 44px;
+  padding: 10px 18px;
   border: none;
   border-radius: 10px;
   background-color: #2563eb;
@@ -153,6 +194,17 @@ body {
 .chat-button:disabled {
   opacity: 0.55;
   cursor: not-allowed;
+}
+
+@media (max-width: 420px) {
+  .message-bubble {
+    max-width: 92%;
+    padding: 9px 12px;
+  }
+
+  .chat-button {
+    padding: 10px 14px;
+  }
 }
 
 @media (min-width: 640px) {

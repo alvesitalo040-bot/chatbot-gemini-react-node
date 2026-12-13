@@ -1,76 +1,36 @@
-import { useState } from 'react'
-import axios from 'axios'
+require('dotenv').config();
+const express = require('express');
+const cors = require('cors');
+const { GoogleGenAI } = require('@google/genai');
 
-function App() {
-  const [messages, setMessages] = useState([])
-  const [input, setinput] = useState('')
-  const [loading, setloading] = useState(false)
+const app = express();
+const port = 3000;
 
-  const sendMessage = async () => {
-    if (!input.trim()) return
+app.use(cors());
+app.use(express.json());
 
-    const userMessage = { sender: 'user', text: input }
+const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
 
-    setMessages((prev) => [...prev, userMessage])
-    setinput('')
-    setloading(true)
+app.post('/chat', async (req, res) => {
+  try {
+    const { message } = req.body;
 
-    try {
-      const response = await axios.post('http://localhost:3000/chat', {
-        message: userMessage.text
-      })
-
-      const botMessage = {
-        sender: 'bot',
-        text: response.data.reply || 'Sem resposta da IA'
-      }
-
-      setMessages((prev) => [...prev, botMessage])
-    } catch (error) {
-      console.error(error)
-      setMessages((prev) => [
-        ...prev,
-        { sender: 'bot', text: 'Erro ao se conectar com a IA' }
-      ])
-    } finally {
-      setloading(false)
+    if (!message) {
+      return res.status(400).json({ error: 'Mensagem não fornecida.' });
     }
+
+    const response = await ai.models.generateContent({
+      model: 'gemini-3.5-flash-lite',
+      contents: message,
+    });
+
+    res.json({ reply: response.text });
+  } catch (error) {
+    console.error('Erro ao consultar o Gemini:', error);
+    res.status(500).json({ error: 'Erro ao processar a resposta da IA.' });
   }
+});
 
-  const handleKeyPress = (e) => {
-    if (e.key === 'Enter') sendMessage()
-  }
-
-  return (
-    <>
-      <div>
-        <h1>Chat da TipsCode com I.A</h1>
-
-        <div>
-          {messages.map((msg, i) => (
-            <div key={i}>
-              <p>
-                {msg.sender === 'user' ? 'Você: ' : 'I.A: '}
-                {msg.text}
-              </p>
-            </div>
-          ))}
-
-          {loading && <div>Digitando...</div>}
-        </div>
-
-        <input
-          type="text"
-          placeholder="Digite sua pergunta"
-          value={input}
-          onChange={(e) => setinput(e.target.value)}
-          onKeyDown={handleKeyPress}
-        />
-
-        <button onClick={sendMessage}>enviar</button>
-      </div>
-    </>
-  )
-}
-
-export default App
+app.listen(port, () => {
+  console.log(`Servidor rodando em http://localhost:${port}`);
+});
